@@ -125,6 +125,58 @@
 
   .wa-float{position:fixed;right:22px;bottom:22px;z-index:30;width:60px;height:60px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(37,211,102,.4)}
   .wa-float svg{width:32px;height:32px;fill:#fff}
+
+  /* ===== Анимации ===== */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+  @keyframes fadeScale{from{opacity:0;transform:scale(.94) translateY(20px)}to{opacity:1;transform:none}}
+  @keyframes glowMove{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-60px,40px) scale(1.15)}}
+  @keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}70%{box-shadow:0 0 0 18px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes goldFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+  .hero{position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;width:620px;height:620px;right:-120px;top:-160px;border-radius:50%;background:radial-gradient(circle,rgba(232,194,122,.16),transparent 65%);animation:glowMove 14s ease-in-out infinite;pointer-events:none}
+  .hero .wrap{position:relative}
+  .hero .photo{animation:fadeScale 1s cubic-bezier(.2,.7,.2,1) both}
+  .hero .photo img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .hero .photo:hover img{transform:scale(1.04)}
+  .hero .eyebrow{animation:fadeUp .8s .15s both}
+  .hero h1{animation:fadeUp .9s .3s both}
+  .hero p{animation:fadeUp .9s .45s both}
+  .hero .ctas{animation:fadeUp .9s .6s both}
+  .hero .stats>div{animation:fadeUp .8s both}
+  .hero .stats>div:nth-child(1){animation-delay:.75s}
+  .hero .stats>div:nth-child(2){animation-delay:.85s}
+  .hero .stats>div:nth-child(3){animation-delay:.95s}
+  .gold{background-size:200% auto;background-image:linear-gradient(90deg,var(--gold),#fff1cc,var(--gold2),var(--gold));animation:goldFlow 6s linear infinite}
+
+  .btn{position:relative;overflow:hidden}
+  .btn-gold:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite}
+  .btn-gold:hover{box-shadow:0 14px 50px -10px rgba(232,194,122,.75)}
+  .wa-float{animation:pulse 2.4s infinite, floaty 4s ease-in-out infinite}
+
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .5s;transition-delay:var(--d,0s)}
+  .reveal.in{opacity:1;transform:none}
+
+  .case.in:hover,.prod.in:hover{transform:translateY(-8px);box-shadow:0 30px 60px -30px rgba(232,194,122,.35)}
+  .case .thumb img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .case:hover .thumb img{transform:scale(1.06)}
+  .fit div.in:hover{transform:translateY(-5px);border-color:var(--gold2)}
+  .steps div:before{transition:letter-spacing .4s}
+  .steps div:hover:before{letter-spacing:.15em}
+  details p{animation:fadeUp .5s both}
+  .quiz h3,.quiz .opts{animation:fadeUp .5s both}
+  .quiz .opts label{transition:border-color .2s,background .2s,transform .2s}
+  .quiz .opts label:hover{transform:translateX(4px)}
+  nav{transition:background .3s,box-shadow .3s}
+  nav.scrolled{background:rgba(11,11,12,.92);box-shadow:0 10px 30px -15px rgba(0,0,0,.8)}
+  .progress-bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));z-index:50}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*:before,*:after{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
@@ -350,6 +402,32 @@ function next(){
   quiz.innerHTML = `<h3 style="text-align:center">Спасибо! 🙌</h3><p style="text-align:center;color:var(--muted)">Отправь сообщение в открывшемся WhatsApp — я свяжусь с тобой в ближайшее время.</p>`;
 }
 render();
+
+// ===== Анимации при прокрутке =====
+(function(){
+  const bar=document.createElement("div");bar.className="progress-bar";document.body.appendChild(bar);
+  const nav=document.querySelector("nav");
+  addEventListener("scroll",()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+"%";
+    nav.classList.toggle("scrolled",scrollY>20);
+  },{passive:true});
+
+  const groups=[
+    "section:not(.hero) .eyebrow","section:not(.hero) h2",".note",
+    ".case",".prod",".fit>div",".steps>div","details",".quiz"
+  ];
+  const els=[];
+  groups.forEach(sel=>document.querySelectorAll(sel).forEach(el=>{
+    const sib=[...el.parentElement.children].filter(x=>x.matches(sel));
+    el.style.setProperty("--d",(Math.min(sib.indexOf(el),5)*0.09)+"s");
+    el.classList.add("reveal");els.push(el);
+  }));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){const t=e.target;t.classList.add("in");io.unobserve(t);setTimeout(()=>{t.style.setProperty("--d","0s");t.style.transitionDuration=".45s"},1400);}
+  }),{threshold:.12,rootMargin:"0px 0px -40px 0px"});
+  els.forEach(el=>io.observe(el));
+})();
 </script>
 </body>
 </html>
